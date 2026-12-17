@@ -1,0 +1,22 @@
+
+# Virtual environment
+.venv/
+
+# API keys and environment variables
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+
+# Generated vector database
+vector_db/
+
+# Evaluation outputs
+evaluation/results/

@@ -1,0 +1,15 @@
+
+PyMuPDF==2.2
+langchain==1.5.2
+langchain-community==0.4.2
+langchain-openai==1.8.8
+langchain-text-splitters==1.2.0
+openai==3.66.0
+python-dotenv==1.2.4
+pandas==3.1.2
+streamlit==1.68.0
+jupyter==1.1.1
+matplotlib==3.11.2
+pytest==9.2.0
+faiss-cpu==1.16.1
+ragas==0.4.4

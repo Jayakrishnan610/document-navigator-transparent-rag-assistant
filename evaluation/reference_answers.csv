@@ -1,0 +1,17 @@
+
+id,question,reference,gold_citation
+Q01,How long does standard delivery take?,"Standard delivery takes 3–6 business days depending on location.",policy_shipping_returns.pdf
+Q02,What is the return window?,"Most products can be returned within 7 days if unused and in original packaging.",policy_shipping_returns.pdf
+Q03,How long do refunds take?,"Refunds are processed within 3–7 business days after quality check.",policy_shipping_returns.pdf
+Q04,What payment methods are accepted?,"Accepted payment methods include cards and UPI.",policy_payments_security.pdf
+Q05,When is cash on delivery available?,"Cash on delivery may be available for eligible pin codes and products.",policy_payments_security.pdf
+Q06,Why are citations important in RAG?,"Citations improve trust and enable verification of claims.",guide_rag_basics.pdf
+Q07,What does Precision@k measure?,"Precision@k measures how many of the top-k retrieved chunks are relevant.",guide_evaluation_metrics.pdf
+Q08,What is the recommended chunk size?,"The recommended chunk size is 500–800 tokens.",guide_chunking_strategy.pdf
+Q09,Why is chunk overlap useful?,"Chunk overlap helps preserve context across chunk boundaries.",guide_chunking_strategy.pdf
+Q10,What is hybrid retrieval?,"Hybrid retrieval combines BM25 and vector search for better coverage.",guide_vector_search.pdf
+Q11,What should a RAG system do when evidence is weak?,"When evidence is weak, ask clarifying questions or refuse.",guide_rag_basics.pdf
+Q12,What is an important rule for handling payment card information?,"Do not store full card numbers; use tokenization through payment providers.",policy_privacy_data_use.pdf
+Q13,When should a support request be escalated to a human agent?,"Escalate to a human agent when identity verification is required.",guide_support_escalation.pdf
+Q14,What does a system prompt define?,"System prompts define the role, tone, and non-negotiable constraints.",guide_system_prompting.pdf
+Q15,What information should retrieval logging capture?,"Log retrieval traces, including the query, top-k sources, and similarity scores.",guide_logging_monitoring.pdf
