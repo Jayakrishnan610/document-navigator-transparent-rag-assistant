@@ -5,45 +5,41 @@ from pathlib import Path
 from retrieval import retrieve_documents
 
 
-# Locate the project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Evaluation dataset path
 CSV_PATH = BASE_DIR / "dataset" / "eval_set.csv"
 
 
-# Load evaluation questions
-with open(CSV_PATH, "r", encoding="utf-8", newline="") as file:
-
+# Load the evaluation questions
+with open(CSV_PATH, "r", encoding="utf-8-sig", newline="") as file:
     reader = csv.DictReader(file)
     evaluation_data = list(reader)
+    
 
 
-print("Total evaluation questions:", len(evaluation_data))
+print(f"Evaluation questions: {len(evaluation_data)}")
 
 hits_at_3 = 0
 hits_at_5 = 0
-# Retrieve top 5 chunks for every question
+
+
 for item in evaluation_data:
 
     question_id = item["id"]
     question = item["question"]
     gold_citation = item["gold_citation"]
 
-    # Extract expected PDF filename
+    # Get the expected PDF filename
     gold_filename = gold_citation.split(":")[0]
 
-    # Retrieve top 5 documents
     results = retrieve_documents(question, k=5)
 
     print("\n" + "=" * 70)
-    print("Question ID:", question_id)
-    print("Question:", question)
-    print("Expected Source:", gold_citation)
+    print(f"Question ID: {question_id}")
+    print(f"Question: {question}")
+    print(f"Expected source: {gold_citation}")
 
-    print("\nRetrieved Documents:")
+    print("\nRetrieved documents:")
 
-    gold_found = False
     gold_rank = None
 
     for rank, (document, score) in enumerate(results, start=1):
@@ -55,12 +51,10 @@ for item in evaluation_data:
             gold_rank = rank
 
         print(f"\nRank: {rank}")
-        print("Source:", source_filename)
-        print("Page:", document.metadata.get("page"))
-        print("Chunk ID:", document.metadata.get("chunk_id"))
-        print("Distance Score:", f"{float(score):.4f}")
-
-    gold_found = gold_rank is not None
+        print(f"Source: {source_filename}")
+        print(f"Page: {document.metadata.get('page')}")
+        print(f"Chunk ID: {document.metadata.get('chunk_id')}")
+        print(f"Distance score: {float(score):.4f}")
 
     if gold_rank is not None:
 
@@ -70,17 +64,18 @@ for item in evaluation_data:
         if gold_rank <= 5:
             hits_at_5 += 1
 
-    print("Gold Source Rank:", gold_rank)
-    print("Gold Source Found in Top 5:", gold_found)
+    print(f"Expected source rank: {gold_rank}")
+    print(f"Found in top 5: {'Yes' if gold_rank is not None else 'No'}")
+
 
 total_questions = len(evaluation_data)
 
-precision_at_3 = (hits_at_3 / total_questions) * 100
-precision_at_5 = (hits_at_5 / total_questions) * 100
+hit_rate_at_3 = (hits_at_3 / total_questions) * 100
+hit_rate_at_5 = (hits_at_5 / total_questions) * 100
+
 
 print("\n========== RETRIEVAL EVALUATION ==========")
-
-print(f"Total Questions: {total_questions}")
-print(f"Precision@3: {precision_at_3:.2f}%")
-print(f"Precision@5: {precision_at_5:.2f}%")
-print("\nEvaluation retrieval completed.")
+print(f"Total questions: {total_questions}")
+print(f"Hit Rate@3: {hit_rate_at_3:.2f}%")
+print(f"Hit Rate@5: {hit_rate_at_5:.2f}%")
+print("\nRetrieval evaluation completed.")

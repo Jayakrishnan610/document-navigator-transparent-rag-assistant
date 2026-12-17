@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from langchain_community.vectorstores import FAISS
 from langchain_openai import OpenAIEmbeddings
@@ -5,13 +6,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 embedding_model = OpenAIEmbeddings(
     model="text-embedding-3-small"
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 vector_store_path = BASE_DIR / "vector_db"
+
 
 vector_store = FAISS.load_local(
     str(vector_store_path),
@@ -19,37 +21,16 @@ vector_store = FAISS.load_local(
     allow_dangerous_deserialization=True
 )
 
-print("Total vectors:", vector_store.index.ntotal)
 
-stored_documents = vector_store.docstore._dict
+print(f"FAISS index loaded successfully.")
+print(f"Total vectors: {vector_store.index.ntotal}")
 
-print("Total documents:", len(stored_documents))
-
-first_document = list(stored_documents.values())[0]
-
-print("\nFirst document metadata:")
-print(first_document.metadata)
 
 question = "What is the purpose of chunk overlap?"
 
 query_embedding = embedding_model.embed_query(question)
 
-print("\nQuery embedding generated successfully!")
-
-print("Embedding dimensions:", len(query_embedding))
-
-# Perform similarity search
-
-# results = vector_store.similarity_search(
-#     question,
-#     k=3
-# )
-
-# print("\nRetrieved Documents:")
-
-# for document in results:
-#     print("\nContent:", document.page_content)
-#     print("Metadata:", document.metadata)
+print(f"\nQuery embedding dimensions: {len(query_embedding)}")
 
 
 results_with_scores = vector_store.similarity_search_with_score(
@@ -57,16 +38,15 @@ results_with_scores = vector_store.similarity_search_with_score(
     k=3
 )
 
-print("\nRetrieved Documents with Scores:")
+print("\nRetrieved chunks:")
 
 for document, score in results_with_scores:
-    print("\nChunk ID:", document.metadata["chunk_id"])
-    print("Distance Score:", score)
+    print(f"\nChunk ID: {document.metadata['chunk_id']}")
+    print(f"Source: {document.metadata['source']}")
+    print(f"Distance score: {score:.4f}")
 
 
-
-# Top-K Retrieval Experiment
-
+# Compare retrieval results for different K values
 for k in [1, 3, 5]:
 
     results = vector_store.similarity_search_with_score(
@@ -74,12 +54,10 @@ for k in [1, 3, 5]:
         k=k
     )
 
-    print(f"\nTop-{k} Retrieval Results:")
+    print(f"\nTop {k} results:")
 
     for document, score in results:
-
         print(
-            document.metadata["chunk_id"],
-            "| Distance:",
-            round(score, 4)
+            f"{document.metadata['chunk_id']} | "
+            f"Distance: {score:.4f}"
         )

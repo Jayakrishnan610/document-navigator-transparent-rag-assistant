@@ -1,8 +1,9 @@
 
-from pathlib import Path
-import pandas as pd
+import asyncio
 import json
+from pathlib import Path
 
+import pandas as pd
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
 
@@ -17,26 +18,22 @@ from ragas.metrics.collections import (
     AnswerCorrectness
 )
 
-# Load environment variables
+
 load_dotenv()
 
-# Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "evaluation" / "ragas_dataset.csv"
 
-# Load RAGAS dataset
-df = pd.read_csv(DATA_PATH)
+df = pd.read_csv(DATA_PATH, encoding="utf-8-sig")
 
-# Configure OpenAI client
+
 client = AsyncOpenAI()
 
-# Configure evaluation LLM
 llm = llm_factory(
     "gpt-4o-mini",
     client=client
 )
 
-# Configure evaluation embeddings
 embeddings = embedding_factory(
     "openai",
     model="text-embedding-3-small",
@@ -44,8 +41,7 @@ embeddings = embedding_factory(
 )
 
 
-# Initialise RAGAS metrics
-
+# Set up the evaluation metrics
 faithfulness = Faithfulness(llm=llm)
 
 answer_relevancy = AnswerRelevancy(
@@ -54,7 +50,6 @@ answer_relevancy = AnswerRelevancy(
 )
 
 context_precision = ContextPrecision(llm=llm)
-
 context_recall = ContextRecall(llm=llm)
 
 answer_correctness = AnswerCorrectness(
@@ -70,21 +65,19 @@ metrics = [
     answer_correctness
 ]
 
-print("\n========== METRIC INITIALISATION ==========")
+
+print("\n========== RAGAS METRICS ==========")
 
 for metric in metrics:
-    print(f"{metric.name}: Initialised successfully")
+    print(f"{metric.name}: Ready")
 
-
-
-import asyncio
 
 async def evaluate_dataset():
 
     results = []
 
-    print("\n========== FULL RAGAS EVALUATION ==========")
-    print("Total questions:", len(df))
+    print("\n========== RAGAS EVALUATION ==========")
+    print(f"Total questions: {len(df)}")
 
     for index, row in df.iterrows():
 
@@ -96,41 +89,35 @@ async def evaluate_dataset():
 
         print(f"\nProcessing {question_id} ({index + 1}/{len(df)})")
 
-        # 1. Faithfulness
         faithfulness_result = await faithfulness.ascore(
             user_input=question,
             response=answer,
             retrieved_contexts=contexts
         )
 
-        # 2. Answer Relevancy
         relevancy_result = await answer_relevancy.ascore(
             user_input=question,
             response=answer
         )
 
-        # 3. Context Precision
         precision_result = await context_precision.ascore(
             user_input=question,
             reference=reference,
             retrieved_contexts=contexts
         )
 
-        # 4. Context Recall
         recall_result = await context_recall.ascore(
             user_input=question,
             reference=reference,
             retrieved_contexts=contexts
         )
 
-        # 5. Answer Correctness
         correctness_result = await answer_correctness.ascore(
             user_input=question,
             response=answer,
             reference=reference
         )
 
-        # Store results
         question_result = {
             "id": question_id,
             "faithfulness": faithfulness_result.value,
@@ -142,16 +129,15 @@ async def evaluate_dataset():
 
         results.append(question_result)
 
-        print("Faithfulness:", faithfulness_result.value)
-        print("Answer Relevancy:", relevancy_result.value)
-        print("Context Precision:", precision_result.value)
-        print("Context Recall:", recall_result.value)
-        print("Answer Correctness:", correctness_result.value)
+        print(f"Faithfulness: {faithfulness_result.value}")
+        print(f"Answer relevancy: {relevancy_result.value}")
+        print(f"Context precision: {precision_result.value}")
+        print(f"Context recall: {recall_result.value}")
+        print(f"Answer correctness: {correctness_result.value}")
 
-    # Convert results into DataFrame
+
     results_df = pd.DataFrame(results)
 
-    # Save individual scores
     output_path = BASE_DIR / "evaluation" / "ragas_results.csv"
 
     results_df.to_csv(
@@ -160,7 +146,7 @@ async def evaluate_dataset():
         encoding="utf-8-sig"
     )
 
-    # Calculate average scores
+
     print("\n========== FINAL RAGAS RESULTS ==========")
 
     average_scores = results_df[
@@ -173,16 +159,12 @@ async def evaluate_dataset():
         ]
     ].mean()
 
-    print("\nAverage Scores:")
+    print("\nAverage scores:")
     print(average_scores.round(4))
 
-    print("\nTotal questions evaluated:", len(results_df))
-    print("Results saved to:", output_path)
+    print(f"\nQuestions evaluated: {len(results_df)}")
+    print(f"Results saved to: {output_path}")
 
 
 if __name__ == "__main__":
     asyncio.run(evaluate_dataset())
-
-
-
-

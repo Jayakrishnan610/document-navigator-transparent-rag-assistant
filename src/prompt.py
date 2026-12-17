@@ -1,7 +1,7 @@
 
 from langchain_core.prompts import ChatPromptTemplate
 
-# Existing answer generation prompt
+
 prompt_template = ChatPromptTemplate.from_messages([
     (
         "system",
@@ -32,8 +32,6 @@ prompt_template = ChatPromptTemplate.from_messages([
 ])
 
 
-
-# Evidence validation prompt
 evidence_prompt = ChatPromptTemplate.from_messages([
     (
         "system",
@@ -71,4 +69,3 @@ evidence_prompt = ChatPromptTemplate.from_messages([
         {question}"""
     )
 ])
-
